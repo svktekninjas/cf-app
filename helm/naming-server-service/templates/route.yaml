@@ -1,0 +1,17 @@
+﻿{{- if .Values.route.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "naming-server-service.fullname" . }}
+  labels:
+    {{- include "naming-server-service.labels" . | nindent 4 }}
+spec:
+  {{- if .Values.route.host }}
+  host: {{ .Values.route.host }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "naming-server-service.fullname" . }}
+  port:
+    targetPort: {{ .Values.service.targetPort }}
+{{- end }}

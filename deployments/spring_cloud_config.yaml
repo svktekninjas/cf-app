@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-cloud-config
+  labels:
+    app: spring-cloud-config
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-cloud-config
+  template:
+    metadata:
+      labels:
+        app: spring-cloud-config
+    spec:
+      containers:
+      - name: spring-cloud-config
+        image: 818140567777.dkr.ecr.us-east-1.amazonaws.com/consultingfirm/spring_cloud_config:latest
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spring-cloud-config
+spec:
+  selector:
+    app: spring-cloud-config
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: spring-cloud-config
+spec:
+  to:
+    kind: Service
+    name: spring-cloud-config
+  port:
+    targetPort: 8080

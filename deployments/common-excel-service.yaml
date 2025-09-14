@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: common-excel-service
+  labels:
+    app: common-excel-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: common-excel-service
+  template:
+    metadata:
+      labels:
+        app: common-excel-service
+    spec:
+      imagePullSecrets:
+      - name: ecr-registry-secret
+      containers:
+      - name: common-excel-service
+        image: 818140567777.dkr.ecr.us-east-1.amazonaws.com/consultingfirm/common-excel-service:latest
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: common-excel-service
+spec:
+  selector:
+    app: common-excel-service
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: common-excel-service
+spec:
+  to:
+    kind: Service
+    name: common-excel-service
+  port:
+    targetPort: 8080
